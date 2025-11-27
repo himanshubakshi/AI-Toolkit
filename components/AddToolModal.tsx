@@ -1,22 +1,39 @@
-import React, { useState } from 'react';
-import { X, Plus, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Plus, Save, Edit2 } from 'lucide-react';
 import { Category, Tool } from '../types';
 
 interface AddToolModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (tool: Tool) => void;
+  onSave: (tool: Tool) => void;
+  initialData?: Tool;
 }
 
-const AddToolModal: React.FC<AddToolModalProps> = ({ isOpen, onClose, onAdd }) => {
+const AddToolModal: React.FC<AddToolModalProps> = ({ isOpen, onClose, onSave, initialData }) => {
   const [formData, setFormData] = useState<Partial<Tool>>({
     title: '',
-    category: Category.Architect, // Default
+    category: Category.Architect,
     emoji: '✨',
     trigger: '',
     purpose: '',
     prompt: ''
   });
+
+  // Populate form when editing
+  useEffect(() => {
+    if (initialData) {
+      setFormData(initialData);
+    } else {
+      setFormData({
+        title: '',
+        category: Category.Architect,
+        emoji: '✨',
+        trigger: '',
+        purpose: '',
+        prompt: ''
+      });
+    }
+  }, [initialData, isOpen]);
 
   if (!isOpen) return null;
 
@@ -24,22 +41,13 @@ const AddToolModal: React.FC<AddToolModalProps> = ({ isOpen, onClose, onAdd }) =
     e.preventDefault();
     if (!formData.title || !formData.prompt) return;
 
-    // Create new tool with dummy ID (App.tsx handles real ID gen)
-    const newTool = {
+    // Use existing ID if editing, else generate new
+    const toolToSave = {
       ...formData,
-      id: Date.now(),
+      id: initialData ? initialData.id : Date.now(),
     } as Tool;
 
-    onAdd(newTool);
-    setFormData({
-      title: '',
-      category: Category.Architect,
-      emoji: '✨',
-      trigger: '',
-      purpose: '',
-      prompt: ''
-    });
-    onClose();
+    onSave(toolToSave);
   };
 
   const handleChange = (field: keyof Tool, value: string) => {
@@ -56,8 +64,8 @@ const AddToolModal: React.FC<AddToolModalProps> = ({ isOpen, onClose, onAdd }) =
       <div className="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between p-6 border-b border-slate-100">
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Plus className="w-5 h-5 text-indigo-600" />
-            Add New Tool
+            {initialData ? <Edit2 className="w-5 h-5 text-indigo-600" /> : <Plus className="w-5 h-5 text-indigo-600" />}
+            {initialData ? 'Edit Tool' : 'Add New Tool'}
           </h2>
           <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full">
             <X className="w-5 h-5" />
@@ -160,7 +168,7 @@ const AddToolModal: React.FC<AddToolModalProps> = ({ isOpen, onClose, onAdd }) =
             className="flex items-center gap-2 px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-sm transition-colors"
           >
             <Save className="w-4 h-4" />
-            Save Tool
+            {initialData ? 'Update Tool' : 'Save Tool'}
           </button>
         </div>
       </div>

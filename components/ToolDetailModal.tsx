@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Copy, Check, Zap, Target, BookOpen } from 'lucide-react';
+import { X, Copy, Check, Zap, Target, BookOpen, Trash2, Edit2 } from 'lucide-react';
 import { Tool, Category, CATEGORY_BADGES } from '../types';
 
 interface ToolDetailModalProps {
   tool: Tool | null;
   onClose: () => void;
+  onDelete: (id: number) => void;
+  onEdit: (tool: Tool) => void;
   isOpen: boolean;
 }
 
-const ToolDetailModal: React.FC<ToolDetailModalProps> = ({ tool, onClose, isOpen }) => {
+const ToolDetailModal: React.FC<ToolDetailModalProps> = ({ tool, onClose, onDelete, onEdit, isOpen }) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -127,8 +129,26 @@ const ToolDetailModal: React.FC<ToolDetailModalProps> = ({ tool, onClose, isOpen
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50 text-center text-xs text-slate-400">
-          Press 'Esc' to close
+        <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center">
+          <div className="flex gap-2">
+            <button 
+              onClick={() => onDelete(tool.id)}
+              className="flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-lg text-sm font-medium transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete
+            </button>
+            <button 
+              onClick={() => onEdit(tool)}
+              className="flex items-center gap-2 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors"
+            >
+              <Edit2 className="w-4 h-4" />
+              Edit
+            </button>
+          </div>
+          <span className="text-xs text-slate-400">
+            Press 'Esc' to close
+          </span>
         </div>
       </div>
     </div>

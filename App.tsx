@@ -11,8 +11,14 @@ function App() {
   const [tools, setTools] = useState<Tool[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState<Category | 'All'>('All');
+  
+  // Selection state
   const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  
+  // Modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingTool, setEditingTool] = useState<Tool | undefined>(undefined);
+  
   const [isLoaded, setIsLoaded] = useState(false);
 
   // --- Effects ---
@@ -45,7 +51,8 @@ function App() {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedTool(null);
-        setIsAddModalOpen(false);
+        setIsFormModalOpen(false);
+        setEditingTool(undefined);
       }
     };
     window.addEventListener('keydown', handleEsc);
@@ -55,6 +62,31 @@ function App() {
   // --- Handlers ---
   const handleAddTool = (newTool: Tool) => {
     setTools(prev => [newTool, ...prev]);
+    setIsFormModalOpen(false);
+  };
+
+  const handleUpdateTool = (updatedTool: Tool) => {
+    setTools(prev => prev.map(t => t.id === updatedTool.id ? updatedTool : t));
+    setSelectedTool(updatedTool); // Update the detail view if open
+    setIsFormModalOpen(false);
+    setEditingTool(undefined);
+  };
+
+  const handleDeleteTool = (id: number) => {
+    if (window.confirm('Are you sure you want to delete this tool?')) {
+      setTools(prev => prev.filter(t => t.id !== id));
+      setSelectedTool(null);
+    }
+  };
+
+  const openAddModal = () => {
+    setEditingTool(undefined);
+    setIsFormModalOpen(true);
+  };
+
+  const openEditModal = (tool: Tool) => {
+    setEditingTool(tool);
+    setIsFormModalOpen(true);
   };
 
   const filteredTools = useMemo(() => {
@@ -109,7 +141,7 @@ function App() {
 
               {/* Add New Button */}
               <button 
-                onClick={() => setIsAddModalOpen(true)}
+                onClick={openAddModal}
                 className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
               >
                 <Plus className="w-4 h-4" />
@@ -181,13 +213,16 @@ function App() {
       <ToolDetailModal 
         isOpen={!!selectedTool} 
         tool={selectedTool} 
-        onClose={() => setSelectedTool(null)} 
+        onClose={() => setSelectedTool(null)}
+        onDelete={handleDeleteTool}
+        onEdit={openEditModal}
       />
 
       <AddToolModal 
-        isOpen={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)} 
-        onAdd={handleAddTool} 
+        isOpen={isFormModalOpen} 
+        onClose={() => {setIsFormModalOpen(false); setEditingTool(undefined);}} 
+        onSave={editingTool ? handleUpdateTool : handleAddTool}
+        initialData={editingTool}
       />
 
     </div>
