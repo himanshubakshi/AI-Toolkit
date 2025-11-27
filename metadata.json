@@ -1,0 +1,5 @@
+{
+  "name": "Personal AI Toolkit",
+  "description": "A minimalist, Notion-style library for managing high-utility AI system prompts and workflows.",
+  "requestFramePermissions": []
+}
